@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Example Workflow — Copying web games to GitHub Pages</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 46px 20px 70px;
+      background: linear-gradient(180deg, #150b24 0%, #0b0811 100%);
+      color: #f4efff; font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main { max-width: 820px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: clamp(30px, 5vw, 44px); line-height: 1.1; }
+    .lead { margin: 0 0 30px; color: #cfc4e8; font-size: 18px; }
+    h2 { margin: 34px 0 10px; font-size: 23px; color: #ffd27a; }
+    p, li { color: #e3dcf2; }
+    ol, ul { padding-left: 22px; }
+    li { margin: 6px 0; }
+    code { padding: 2px 6px; border-radius: 6px; background: #241833; color: #f1dcff; font-size: 14px; }
+    pre { margin: 14px 0; padding: 16px; overflow-x: auto; border-radius: 12px; background: #0e0a15; border: 1px solid #332444; color: #e3dcf2; font-size: 13.5px; }
+    a { color: #d9b8ff; }
+    table { width: 100%; margin: 14px 0; border-collapse: collapse; font-size: 14.5px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid #332444; text-align: left; }
+    th { color: #ffd27a; }
+    .box { margin: 18px 0; padding: 16px 18px; border-radius: 14px; border: 1px solid #4a3170; background: #1a1029; }
+    .box strong { color: #ffd27a; }
+    .files a { display: inline-block; margin: 5px 8px 5px 0; padding: 7px 12px; border-radius: 10px; background: #2a1a42; text-decoration: none; }
+    footer { margin-top: 38px; color: #a99bc6; font-size: 13px; text-align: center; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Example workflow</h1>
+    <p class="lead">How we copy a web game's files into GitHub and serve the game on GitHub Pages. First used for <a href="https://glaxyias.github.io/class-of-09s/">Class of '09</a>.</p>
+
+    <h2>1. The old Veck.io method</h2>
+    <p>In the first <a href="https://github.com/GLAXYIAS/veck.io">Veck.io</a> workflow, the steps were:</p>
+    <ol>
+      <li>Download the exact build files with <code>curl</code>.</li>
+      <li>Check the SHA-256 hash of every file.</li>
+      <li>Store the build files in the repository.</li>
+      <li>Publish the site folder with GitHub Pages.</li>
+    </ol>
+    <p>You can see that workflow in the old commits of the Veck.io repository (<code>.github/workflows/deploy-veck.yml</code>).</p>
+
+    <h2>2. What the Class of '09 page loads</h2>
+    <p>xque.dev does not host the three games itself. Its "Class of 09" window opens these Netlify sites in an iframe:</p>
+    <table>
+      <tr><th>Game</th><th>Source site</th><th>Files</th><th>Size</th></tr>
+      <tr><td>Class of '09</td><td><code>visionary-kashata-ba7c3e.netlify.app</code></td><td>640</td><td>805 MB</td></tr>
+      <tr><td>The Re-Up</td><td><code>tiny-scone-143cb7.netlify.app</code></td><td>917</td><td>1,220 MB</td></tr>
+      <tr><td>The Flip Side</td><td><code>superlative-snickerdoodle-4e9895.netlify.app</code></td><td>1,018</td><td>1,133 MB</td></tr>
+    </table>
+    <p>Each site is a Ren'Py web build. Its <code>pwa_catalog.json</code> lists every file the build needs. Add <code>favicon.ico</code> and <code>pwa_catalog.json</code> itself too.</p>
+
+    <h2>3. Steps for the next game</h2>
+    <ol>
+      <li>Create a new repository and turn on Pages with <strong>Source: GitHub Actions</strong>.</li>
+      <li>Copy <code>example/mirror.config.json</code> to <code>mirror.config.json</code> and fill in the owner, repo, source URL, and games.</li>
+      <li>Copy <code>example/mirror.py</code> to <code>scripts/mirror.py</code>. It downloads each file, checks its SHA-256 hash, saves <code>manifests/&lt;slug&gt;.sha256</code>, and commits each game.</li>
+      <li>Copy <code>example/build_pages.py</code> to <code>scripts/build_pages.py</code>. It builds the small <code>_site</code> folder for Pages.</li>
+      <li>Copy <code>example/mirror.yml</code> to <code>.github/workflows/mirror.yml</code>. Run the workflow.</li>
+    </ol>
+
+    <div class="box">
+      <strong>Why some files load from raw.githubusercontent.com:</strong>
+      GitHub Pages sites must stay under 1 GB, but the full Class of '09 files total about 3.1 GB. The Pages site holds each game's page, runtime, <code>game.zip</code>, and icons (about 270 MB). The loose media under <code>game/</code> stays in the same repository and is loaded from raw GitHub. The deployed <code>index.html</code> waits for the service worker, and the service worker sends <code>game/...</code> requests to the stored files. Every file still comes from the repository, and nothing is re-encoded.
+    </div>
+
+    <h2>4. Check it works</h2>
+    <ul>
+      <li>Compare <code>manifests/&lt;slug&gt;.sha256</code> with a separate local download. They must match.</li>
+      <li>Open the Pages URL and wait for the game menu.</li>
+      <li>In the network log, <code>game/...</code> files must return 200 from <code>raw.githubusercontent.com</code>.</li>
+      <li>Start a new game and check that no request failed.</li>
+    </ul>
+
+    <h2>Files to copy</h2>
+    <p class="files">
+      <a href="https://github.com/GLAXYIAS/example-workflow/tree/main/example">example/ folder</a>
+      <a href="https://github.com/GLAXYIAS/class-of-09s">class-of-09s repo</a>
+      <a href="https://github.com/GLAXYIAS/example-workflow">This repo on GitHub</a>
+    </p>
+
+    <footer>
+      Class of '09 and its assets belong to SBN3. Not affiliated with or endorsed by SBN3. Web builds by xque.dev. Files mirrored with permission.
+    </footer>
+  </main>
+</body>
+</html>
