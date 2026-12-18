@@ -115,13 +115,12 @@ def mirror_game(game):
     for rel in files:
         dest = os.path.join(target, rel)
         expected = manifest.get(rel)
-        if os.path.isfile(dest):
+        if not REFRESH and os.path.isfile(dest):
             actual = sha256_file(dest)
             if expected is None or actual == expected:
                 manifest[rel] = actual
                 continue
-            if not REFRESH:
-                raise RuntimeError("%s differs from the saved hash; use refresh=true" % rel)
+            raise RuntimeError("%s differs from the saved hash; use refresh=true" % rel)
         todo.append((rel, expected))
     print("%s: %d to download, %d already stored" % (slug, len(todo), len(files) - len(todo)), flush=True)
 
