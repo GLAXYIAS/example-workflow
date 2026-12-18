@@ -1,0 +1,30 @@
+{
+  "owner": "GLAXYIAS",
+  "repo": "class-of-09s",
+  "branch": "main",
+  "pages_dir": "_site",
+  "raw_base": "https://raw.githubusercontent.com/GLAXYIAS/class-of-09s/main",
+  "games": [
+    {
+      "slug": "class-of-09",
+      "title": "Class of '09",
+      "source": "https://visionary-kashata-ba7c3e.netlify.app/",
+      "catalog": "pwa_catalog.json",
+      "extra": ["favicon.ico", "pwa_catalog.json"]
+    },
+    {
+      "slug": "the-re-up",
+      "title": "Class of '09: The Re-Up",
+      "source": "https://tiny-scone-143cb7.netlify.app/",
+      "catalog": "pwa_catalog.json",
+      "extra": ["favicon.ico", "pwa_catalog.json"]
+    },
+    {
+      "slug": "the-flip-side",
+      "title": "Class of '09: The Flip Side",
+      "source": "https://superlative-snickerdoodle-4e9895.netlify.app/",
+      "catalog": "pwa_catalog.json",
+      "extra": ["favicon.ico", "pwa_catalog.json"]
+    }
+  ]
+}
