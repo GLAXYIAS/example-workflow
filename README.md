@@ -30,7 +30,7 @@ Each site is a Ren'Py web game. Its `pwa_catalog.json` lists every file the buil
 ### The steps
 
 1. Create the new repository and turn on Pages with **Source: GitHub Actions**.
-2. Add `mirror.config.json` with each game's slug, title, source URL, catalog name, and extra files.
+2. Add `mirror.config.json` with your GitHub `owner`, `repo`, and `branch`, plus each game's slug, title, source URL, catalog name, and extra files. The raw GitHub address is built from `owner`, `repo`, and `branch`.
 3. Add `scripts/mirror.py`. It downloads every listed file, computes its SHA-256 hash, writes `manifests/<slug>.sha256`, then commits and pushes each game. Later runs check the stored files against the saved hashes. Run the workflow with **Download fresh copies** checked to accept changes from the source sites.
 4. Add `scripts/build_pages.py`. It copies the landing page and each game's core files (`index.html`, `game.zip`, Ren'Py runtime, icons) into `_site` and patches the deployed `index.html` and `service-worker.js`.
 5. Add `.github/workflows/mirror.yml`. It runs both scripts, uploads `_site`, and deploys GitHub Pages.
@@ -43,7 +43,7 @@ A GitHub Pages site must stay under 1 GB, but the full files are about 3.1 GB. T
 
 Copy these into a new repository:
 
-- `example/mirror.config.json` -> `mirror.config.json` (edit the owner, repo, and games)
+- `example/mirror.config.json` -> `mirror.config.json` (edit the owner, repo, branch, and games)
 - `example/mirror.py` -> `scripts/mirror.py`
 - `example/build_pages.py` -> `scripts/build_pages.py`
 - `example/mirror.yml` -> `.github/workflows/mirror.yml`
@@ -62,7 +62,7 @@ Then upload all files in one push or run the workflow by hand. The workflow need
 
 - The `mirror.py` script works for any site that has a `pwa_catalog.json` or a fixed list of file names. For a site with no catalog, put the file list in the config or adapt the script.
 - The `build_pages.py` patch is written for Ren'Py web builds (it matches the exact `<script>` block and `fetchAndCache` function in their `index.html` and `service-worker.js`). For another game engine, change the patch in `build_pages.py` to match that game's files.
-- If the full site is under 1 GB, skip the service worker patch and copy every file to `_site`.
+- If the full site is under 1 GB, edit `build_pages.py` to copy every file into `_site` and skip the service worker patch.
 
 ## Credits
 

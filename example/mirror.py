@@ -131,7 +131,7 @@ def mirror_game(game):
         dest = os.path.join(target, rel)
         download(url, dest)
         actual = sha256_file(dest)
-        if expected and actual != expected:
+        if expected and not REFRESH and actual != expected:
             raise RuntimeError(
                 "Hash mismatch for %s: expected %s, got %s. Run with refresh=true to accept a new source."
                 % (rel, expected, actual)

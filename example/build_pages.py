@@ -3,14 +3,15 @@
 import json
 import os
 import shutil
-import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 with open(os.path.join(ROOT, "mirror.config.json"), encoding="utf-8") as f:
     CFG = json.load(f)
 SOURCE = os.environ.get("SOURCE_DIR", ROOT)
 SITE = os.path.join(ROOT, CFG.get("pages_dir", "_site"))
-RAW_BASE = CFG["raw_base"].rstrip("/")
+RAW_BASE = "https://raw.githubusercontent.com/%s/%s/%s" % (
+    CFG["owner"], CFG["repo"], CFG.get("branch", "main")
+)
 
 OLD_HTML = """  <script>
       // The URL to game.zip, relative to the URL of this file.

@@ -3,14 +3,16 @@
   "repo": "YOUR-REPOSITORY-NAME",
   "branch": "main",
   "pages_dir": "_site",
-  "raw_base": "https://raw.githubusercontent.com/YOUR-GITHUB-USERNAME/YOUR-REPOSITORY-NAME/main",
   "games": [
     {
       "slug": "game-name",
       "title": "Game Title",
       "source": "https://source-site.example/",
       "catalog": "pwa_catalog.json",
-      "extra": ["favicon.ico", "pwa_catalog.json"]
+      "extra": [
+        "favicon.ico",
+        "pwa_catalog.json"
+      ]
     }
   ]
 }
