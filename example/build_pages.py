@@ -85,14 +85,15 @@ function rawUrlFor(url) {
 async function fetchGame(request) {
     var raw = rawUrlFor(request.url);
     if (!raw) return fetch(request);
-    var headers = new Headers();
-    var range = request.headers.get('Range');
-    if (range) headers.set('Range', range);
-    var response = await fetch(raw, { mode: 'cors', credentials: 'omit', headers: headers });
+    // Raw GitHub hides Content-Range from cross-origin fetches. A 206 reply
+    // would arrive without that header and video players reject it. Fetch the
+    // whole file (a 200 reply) and let the browser buffer it instead.
+    var response = await fetch(raw, { mode: 'cors', credentials: 'omit' });
     var ext = (new URL(raw).pathname.split('.').pop() || '').toLowerCase();
     var type = GAME_TYPES[ext];
-    var have = (response.headers.get('content-type') || '').toLowerCase();
-    if (type && (have === '' || have === 'application/octet-stream')) {
+    if (type) {
+        // Raw GitHub marks many .webm files as audio/webm or application/octet-stream.
+        // All game media files with these extensions get the correct type here.
         var h = new Headers(response.headers);
         h.set('content-type', type);
         return new Response(response.body, { status: response.status, statusText: response.statusText, headers: h });
