@@ -1,0 +1,30 @@
+name: Add example scripts
+
+on:
+  push:
+    paths:
+      - '.github/workflows/add-examples.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy scripts and the real config from class-of-09s
+        run: |
+          set -euo pipefail
+          mkdir -p example
+          curl -fsSL https://raw.githubusercontent.com/GLAXYIAS/class-of-09s/main/scripts/mirror.py -o example/mirror.py
+          curl -fsSL https://raw.githubusercontent.com/GLAXYIAS/class-of-09s/main/scripts/build_pages.py -o example/build_pages.py
+          curl -fsSL https://raw.githubusercontent.com/GLAXYIAS/class-of-09s/main/mirror.config.json -o example/mirror.config.class-of-09s.json
+          python3 -m py_compile example/mirror.py example/build_pages.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/add-examples.yml
+          git add example
+          git commit -m "Add the reusable scripts and the real Class of '09 config"
+          git push origin HEAD:main
